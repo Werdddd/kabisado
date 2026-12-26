@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kabisado</title>
+<meta name="claude:search" content="Kabisado is a two-player quiz game about how well people know each other, with a Jowa mode for couples and a Pamilya mode for family. Play live on two phones with a short join code, or share one phone. One person answers in secret while the other guesses and bets. The illustrated scenery changes with each theme, and an acorn and a hazelnut scoot closer with every right guess. Also called a newlywed game or family quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--s1:#ffd23f;--s2:#ffe58a;--h1:#9ccb4b;--h2:#5da343;--m:#17492f;--t:#17301f;
+--sky:light-dark(var(--s1),color-mix(in srgb,var(--m) 65%,#04060f));--sky2:light-dark(var(--s2),color-mix(in srgb,var(--h2) 60%,var(--m)));--sun:light-dark(#fff6cf,#f4ecc8);--hill:light-dark(var(--h1),color-mix(in srgb,var(--h1) 45%,#08131f));--hill2:light-dark(var(--h2),color-mix(in srgb,var(--h2) 40%,#08131f));--bg:light-dark(var(--m),color-mix(in srgb,var(--m) 60%,#000));--deep:light-dark(color-mix(in srgb,var(--m) 68%,#000),color-mix(in srgb,var(--m) 30%,#000));--title:light-dark(var(--t),#fff4d1);--tile:light-dark(#fff,color-mix(in srgb,var(--m) 86%,#fff));--ink:light-dark(#1c1a1f,#fff);--pale:#ebe6d8;--yel:#ffd23f;--pink:#ff7a9f;--dark:#1c1a1f}
+[data-mood=romantic]{--s1:#ff9eb5;--s2:#ffdccb;--h1:#dd5f86;--h2:#a8325c;--m:#6e1638;--t:#4d0d26}
+[data-mood=spicy]{--s1:#4a0a1f;--s2:#d2352f;--h1:#8c1428;--h2:#5a0b1b;--m:#3a0813;--t:#ffe3c9}
+[data-mood=deep]{--s1:#1c2b66;--s2:#7277c9;--h1:#34418c;--h2:#212c66;--m:#171f4b;--t:#fff}
+[data-mood=silly]{--s1:#ffe14d;--s2:#fff2ad;--h1:#ff9a63;--h2:#e5653a;--m:#234a9e;--t:#16327a}
+[data-mood=memories]{--s1:#ffb25c;--s2:#ffe3b3;--h1:#d9803a;--h2:#a9552a;--m:#5a2a17;--t:#3d1a0d}
+[data-mood=future]{--s1:#6fd6e0;--s2:#d6f6ef;--h1:#3fa9a5;--h2:#21807f;--m:#0d4a50;--t:#083236}
+[data-mood=pamilya]{--s1:#ffcf5c;--s2:#ffe9b0;--h1:#e8705a;--h2:#b8433a;--m:#1c3f7a;--t:#1c2f5a}
+[data-mood=bata]{--s1:#7cd4f7;--s2:#fff0b8;--h1:#8ccf5a;--h2:#4fa045;--m:#14506b;--t:#0c3346}
+[data-mood=bahay]{--s1:#ffc46b;--s2:#ffeac2;--h1:#7fb069;--h2:#4b8a4f;--m:#7a2e1d;--t:#4a1a0f}
+[data-mood=us],[data-mood=sino]{--s1:#8fd3fb;--s2:#e4f6ff;--t:#12384f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+#app{min-height:100%;display:flex;flex-direction:column}
+h1,h2,h3{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6.5vw,52px);color:var(--title)}h2{font-size:clamp(26px,5vw,38px)}h3{font-size:20px}
+h2:focus{outline:0}p{margin:0}
+#scene{position:relative;height:clamp(300px,46vh,430px);overflow:hidden;background:linear-gradient(var(--sky),var(--sky2));flex:none}
+.play #scene{height:clamp(210px,32vh,320px)}
+#scene>svg{position:absolute;inset:0;width:100%;height:100%}
+#scene h1{position:relative;padding:22px 16px 0;text-align:center;max-width:12em;margin:auto}
+.tagline{position:relative;text-align:center;font-weight:800;font-size:19px;color:var(--title)}.play #scene h1,.play .tagline{display:none}#scene h1{font-size:clamp(44px,9vw,68px)}
+.modes button{min-height:76px;text-align:left;line-height:1.3;font-size:20px}.modes small{display:block;font-size:14px;font-weight:700}
+#scene .branch{top:auto;bottom:0;height:74px}
+.nut{position:absolute;bottom:46px;width:clamp(92px,25%,138px);transition:left .9s cubic-bezier(.3,1.5,.5,1)}
+.nut svg{display:block;width:100%;overflow:visible}
+.tag{position:absolute;bottom:9px;width:clamp(92px,25%,138px);text-align:center;transition:left .9s cubic-bezier(.3,1.5,.5,1);font-weight:800;font-size:15px;line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heart{position:absolute;left:50%;bottom:190px;width:54px;margin-left:-27px;animation:pop .7s .7s both}
+.hop svg{animation:hop .5s 2}
+@keyframes hop{50%{transform:translateY(-16px)}}@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.3)}}
+#panel{width:100%;max-width:680px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px;align-content:start;grid-template-columns:minmax(0,1fr)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:16px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--deep);color:#fff}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.go{background:var(--pink);color:var(--dark);font-size:19px;min-height:58px;width:100%;box-shadow:0 5px 0 #b63b62}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b63b62}
+.go:disabled{background:var(--deep);color:#cfc8c4;box-shadow:none;cursor:default}
+.plain{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+label,legend{font-weight:800;display:block;padding:0;margin-bottom:8px}
+fieldset{border:0;padding:0;margin:0}
+input[type=text],textarea{width:100%;min-height:52px;border:0;border-radius:16px;padding:12px 16px;background:var(--tile);color:var(--ink);font-weight:700}
+textarea{resize:vertical;display:block}::placeholder{color:light-dark(#635f66,#d3cfd4);font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}
+.row>.grow{flex:1}
+[aria-pressed=true]{background:var(--yel);color:var(--dark)}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--tile);color:var(--ink);text-align:left;min-height:58px;font-size:18px;box-shadow:0 4px 0 var(--deep)}
+.opts button[aria-pressed=true]{background:var(--yel);color:var(--dark)}
+.bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bets button{padding:10px 6px;line-height:1.25}.bets small{display:block;font-size:13px;font-weight:700}
+.muted{color:var(--pale)}.note{background:var(--deep);border-radius:16px;padding:14px 16px}.err{color:#ffd0dc;font-weight:800}
+.num{font:800 72px/1 Grandstander,sans-serif;text-align:center;color:var(--yel)}
+input[type=range]{width:100%;height:44px;accent-color:var(--pink);margin:0}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans div{background:var(--tile);color:var(--ink);border-radius:18px;padding:14px 16px;overflow-wrap:anywhere}
+.ans b{display:block;font:700 22px/1.2 Grandstander,sans-serif;margin-top:4px}
+.talk{background:var(--yel);color:var(--dark);border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700}
+.talk h3{margin-bottom:4px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}li{overflow-wrap:anywhere}
+.learn li{border-top:2px solid var(--hill2);padding-top:12px}.learn b{font-size:19px;color:var(--yel)}
+.pts{font:800 60px/1 Grandstander,sans-serif;color:var(--yel)}
+.code{font:14px/1.4 ui-monospace,monospace;height:120px;overflow-wrap:anywhere}
+summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-size:24px;color:var(--yel)}details[open] summary::before{content:"–"}
+.stack{display:grid;gap:12px}
+.big{font:800 clamp(52px,15vw,84px)/1 Grandstander,sans-serif;letter-spacing:.08em;color:var(--yel);text-align:center;user-select:all}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.join input{text-transform:uppercase;font-size:22px;letter-spacing:.12em}.join input::placeholder{letter-spacing:0;text-transform:none;font-size:17px}
+.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:#a59c97;margin-right:8px}.dot.on::before{background:#7be07a}
+.love{position:absolute;bottom:170px;width:44px;animation:rise 1.6s forwards}@keyframes rise{from{transform:scale(.3)}30%{transform:translateY(-20px) scale(1.2)}to{transform:translateY(-120px);opacity:0}}
+@media(min-width:960px){#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#scene,.play #scene{height:100vh;position:sticky;top:0}#scene h1{padding-top:9vh}#panel{padding:48px 32px;align-self:center}.heart{bottom:210px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="app"><section id="scene" aria-hidden="false">
+<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="505" cy="205" r="46" fill="var(--sun)"/>
+<path d="M0 330Q170 210 370 320T800 270V500H0Z" fill="var(--hill)"/>
+<path d="M0 400Q210 290 450 390T800 350V500H0Z" fill="var(--hill2)"/>
+<g transform="translate(125 6)"><g fill="var(--hill2)"><path d="M150 330q-52-6-44-60 8-52 50-56 44 6 48 58 2 50-54 58Z"/><path transform="translate(-190 14)" d="M625 300q-44-4-38-50 6-46 42-50 38 6 42 52 0 44-46 48Z"/></g>
+<g fill="var(--hill)"><path d="M156 214q44 6 48 58 2 50-54 58 26-60 6-116Z"/><path transform="translate(-190 14)" d="M629 200q38 6 42 52 0 44-46 48 22-50 4-100Z"/></g>
+<path d="M150 260v110M436 254v110" stroke="#6b4022" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<h1>Kabisado</h1><p class="tagline">Kilala mo ba talaga?</p>
+<svg class="branch" viewBox="0 0 800 74" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24Q200 14 400 22T800 18V74H0Z" fill="#7a4726"/><path d="M0 24Q200 14 400 22T800 18V29Q600 34 400 32T0 35Z" fill="#b0713f"/></svg>
+<div id="nuts"></div></section>
+<main id="panel"></main></div>
+<script>
+{
+// Question list. Codes refer to a question by its position, so only ever add at the end.
+// [mood, type, question, options or scale ends, what to talk about after]
+const Q=[
+['cosy','pick','What fixes a bad day fastest?',['Food','A long hug','Being left alone','Laughing at something dumb'],'What was the last bad day that got rescued, and how?'],
+['cosy','pick','Your perfect Sunday morning starts with…',['Sleeping in, no alarm','A slow breakfast','Getting outside','Phone in bed, no shame'],'Plan the next free Sunday together, hour by hour.'],
+['cosy','pick','Which small thing makes you feel most loved?',['A random sweet text','Being fed','Someone doing my chore','Undivided attention'],'When did you last feel it?'],
+['cosy','pick','You get an unexpected free evening. You…',['Watch something','See friends','Work on a hobby','Go straight to bed'],'What would a shared version of that evening look like?'],
+['cosy','pick','Pick the one you would give up last.',['Coffee or tea','Dessert','Music','Long showers'],'What would day three without it look like?'],
+['cosy','pick','Which season is really yours?',['Spring','Summer','Autumn','Winter'],'Share one memory that belongs to that season.'],
+['cosy','pick','On a trip, you are the one who…',['Plans every hour','Finds the food','Takes the photos','Follows along happily'],'Where are you two going next?'],
+['cosy','pick','What do you reach for first when you are hungry?',['Something salty','Something sweet','A proper meal','Whatever is nearest'],'What is the best thing you have ever eaten together?'],
+['cosy','scale','How much of a morning person are you?',['Do not speak to me','Up with the birds'],'What is your ideal wake-up?'],
+['cosy','scale','How tidy are you, honestly?',['Chair of clothes','Everything labelled'],'Which mess of the other’s do you secretly find sweet?'],
+['cosy','scale','How much do you like surprises?',['Please warn me','Bring them on'],'What is the best surprise you ever got?'],
+['cosy','scale','How much do you enjoy a big party?',['Hiding with the dog','Last one dancing'],'What is your secret signal for “time to go home”?'],
+['cosy','scale','How adventurous are you with food?',['The usual, please','I will try anything'],'Choose one new dish to try this month.'],
+['cosy','text','What is your comfort meal?',0,'Who first made it for you?'],
+['cosy','text','Which song can you not skip?',0,'Play it now. Yes, now.'],
+['cosy','text','What film or show could you watch forever?',0,'Which character is most like you?'],
+['cosy','text','What smell takes you straight back to childhood?',0,'Describe the place it takes you to.'],
+['cosy','text','What is your go-to order when you treat yourself?',0,'Who steals bites from whom?'],
+['silly','pick','Zombies arrive. Your role is…',['The leader','The snack manager','The first to go','The one who befriends a zombie'],'What is your two-person survival plan?'],
+['silly','pick','Which superpower would you misuse the most?',['Invisibility','Mind reading','Teleporting','Stopping time'],'Confess the very first misuse.'],
+['silly','pick','If you were an animal, you would be a…',['House cat','Golden retriever','Raccoon','Owl'],'Now choose one for each other.'],
+['silly','pick','You trip in public. You…',['Pretend it was a dance move','Laugh the loudest','Check who saw','Think about it for years'],'Tell your most embarrassing story.'],
+['silly','pick','What would get you kicked out of a museum?',['Touching something','Laughing','Getting lost','Eating'],'What is the most trouble you have ever been in?'],
+['silly','pick','You win a ridiculous amount of money. First purchase?',['A house','A huge trip','Something for family','Something very stupid'],'What is the stupid thing?'],
+['silly','pick','Your karaoke style is…',['Full performance','Only as a duet','Backup claps','I have left the building'],'Pick your duet.'],
+['silly','pick','Which chore would you pay to never do again?',['Dishes','Laundry','Cleaning the bathroom','Food shopping'],'Any trades on offer?'],
+['silly','scale','How good a liar are you?',['Face says everything','Should be a spy'],'Tell two truths and a lie, right now.'],
+['silly','scale','How long would you last alone in the wild?',['An hour','I live there now'],'What one item are you bringing?'],
+['silly','scale','How competitive are you at board games?',['Just happy to be here','Friendships have ended'],'Which game needs a rematch?'],
+['silly','scale','How dramatic are you when you are sick?',['Barely mention it','Writing my will'],'What is the best sick-day care you have had?'],
+['silly','scale','How good are your dance moves?',['Two left feet','Clear the floor'],'Thirty seconds. Prove it.'],
+['silly','text','What would your warning label say?',0,'Write one for each other too.'],
+['silly','text','What tiny thing annoys you far too much?',0,'Does the other person do it?'],
+['silly','text','What is your most useless talent?',0,'Demonstrate.'],
+['silly','text','What would you be famous for?',0,'What is the headline?'],
+['silly','text','Which word or phrase do you say too much?',0,'Do your best impression of each other.'],
+['deep','pick','When you are upset, what do you need first?',['Space','To talk it out','To be held','A distraction'],'How can the other person tell which one you need?'],
+['deep','pick','Which compliment stays with you longest?',['You are kind','You are clever','You are funny','You look amazing'],'Give each other one that is not on the list.'],
+['deep','pick','What are you proudest of?',['How far I have come','The people I love','Something I made','Staying kind'],'What are you proudest of in each other?'],
+['deep','pick','What scares you most?',['Failing','Being forgotten','Losing people','Never trying'],'What makes it feel smaller?'],
+['deep','pick','What do you want more of next year?',['Rest','Adventure','Progress','Time with my people'],'Name one first step you can take this month.'],
+['deep','pick','How do you usually say sorry?',['With words','With food or a gift','By acting extra nice','It takes me a while'],'Which kind of sorry works best on you?'],
+['deep','pick','What do you value most in a person?',['Honesty','Loyalty','Humour','Gentleness'],'Who taught you that?'],
+['deep','scale','How easy is it for you to ask for help?',['I would rather struggle','I just ask'],'What could you use a hand with right now?'],
+['deep','scale','How much do you overthink?',['Head empty, happy','Awake at 3am'],'What have you been chewing on lately?'],
+['deep','scale','How brave have you felt this year?',['Playing it safe','Fearless'],'What was your bravest moment?'],
+['deep','scale','How much do you worry what people think?',['Not at all','All the time'],'Whose opinion matters most to you?'],
+['deep','scale','How often do you say what you really feel?',['I hint','Straight away'],'Is there something you have been meaning to say?'],
+['deep','text','What dream do you still think about?',0,'What would make it 1% more real?'],
+['deep','text','Who shaped you the most?',0,'What would you thank them for?'],
+['deep','text','What would you tell yourself at ten years old?',0,'What would that kid think of you now?'],
+['deep','text','Where do you feel most like yourself?',0,'Take each other there, or describe it.'],
+['deep','text','What always makes you feel better, that few people know?',0,'Add it to your care manual for each other.'],
+['us','us','Who said sorry last?',0,'Was it a good one?'],
+['us','us','Who would survive longer without their phone?',0,'Try it for the next hour?'],
+['us','us','Who is more stubborn?',0,'Give one piece of evidence each.'],
+['us','us','Who falls asleep first during a film?',0,'Name a film one of you never finished.'],
+['us','us','Who is the better cook?',0,'What is each person’s signature dish?'],
+['us','us','Who gets lost more easily?',0,'Tell the best getting-lost story.'],
+['us','us','Who laughs at their own jokes more?',0,'Tell one. See what happens.'],
+['us','us','Who takes longer to get ready?',0,'What is actually happening in there?'],
+['us','us','Who is the bigger softie?',0,'What was the last thing that made you tear up?'],
+['us','us','Who would talk to a stranger first?',0,'Who is the most interesting stranger you have met?'],
+['us','us','Who remembers dates and details better?',0,'What was the other wearing when you first met?'],
+['us','us','Who spends more on silly things?',0,'What was the silliest?'],
+['us','us','Who would adopt every animal they see?',0,'Name your imaginary pet.'],
+['us','us','Who worries more?',0,'What helps when it gets loud?'],
+['us','us','Who would win an argument with a five-year-old?',0,'What would the argument be about?'],
+['us','us','Who made the first move?',0,'Each tell your own version.'],
+['romantic','pick','What is your idea of a perfect date?',['Dinner somewhere lovely','A night in, just us','An adventure outdoors','Something we have never done'],'Put one in the calendar before you leave this screen.'],
+['romantic','pick','Which touch do you miss first when we are apart?',['Holding hands','A long hug','A kiss on the forehead','Falling asleep together'],'Do that one now, or promise it for next time.'],
+['romantic','pick','How do you most like to hear “I love you”?',['Out of nowhere','In a letter','Whispered','Shown, not said'],'Say it that way.'],
+['romantic','pick','What made you fall first?',['The laugh','The eyes','The kindness','The way we talked'],'Tell the exact moment you knew.'],
+['romantic','pick','Which gesture melts you?',['Flowers for no reason','A playlist made for me','Breakfast brought to me','A handwritten note'],'What is the sweetest thing you have ever been given?'],
+['romantic','pick','Where would you most like to be kissed right now?',['In the rain','On a rooftop at night','On an empty beach','In our own kitchen'],'Which one can you make happen first?'],
+['romantic','pick','What would our love story be as a film?',['A slow burn','A comedy','An epic adventure','A cosy winter film'],'What is it called, and who plays you two?'],
+['romantic','scale','How much of a romantic are you?',['Allergic to candles','Violins follow me'],'What is the most romantic thing you have done?'],
+['romantic','scale','How quickly did you know you liked me?',['It crept up on me','In the first minute'],'What gave you away?'],
+['romantic','scale','How much do you like holding hands in public?',['Only in private','Never let go'],'Hold hands until the next question.'],
+['romantic','scale','How often do you think about me in a day?',['Now and then','I lost count'],'What usually sets it off?'],
+['romantic','text','Which song makes you think of us?',0,'Play it and dance, even badly.'],
+['romantic','text','What three words describe how I make you feel?',0,'Pick the one that surprised you.'],
+['romantic','text','What is your favourite thing about me?',0,'Say it to each other’s face, no laughing.'],
+['romantic','text','What little habit of mine do you find adorable?',0,'Did they know they did it?'],
+['romantic','text','Where was the best kiss we have had?',0,'What made that one different?'],
+['spicy','pick','What catches your eye first when I dress up?',['The eyes','The smile','The outfit','The whole view'],'Describe the look you cannot forget.'],
+['spicy','pick','What is your favourite kind of kiss?',['Slow and soft','Sudden and against a wall','On the neck','The one that makes us late'],'Demonstrations are allowed.'],
+['spicy','pick','What sets the mood for you?',['Music and low light','A long massage','Flirty texts all day','No plan at all'],'Choose one for tonight.'],
+['spicy','pick','What is the biggest turn-on?',['Confidence','A good voice','Being wanted','Making me laugh'],'When did they last do it without noticing?'],
+['spicy','pick','You have a hotel room for one night. First thing?',['Straight into the bath, together','Room service in robes','The bed, obviously','The balcony and a drink'],'Which hotel, and when?'],
+['spicy','pick','Which game would you say yes to?',['Truth or dare','Strip poker','Blindfold and guess the touch','Whoever laughs first loses'],'Name your one house rule.'],
+['spicy','pick','Who should make the first move tonight?',['Me','You','A race','Pretend we are strangers'],'What would the opening line be?'],
+['spicy','pick','Where do you like to be kissed most, besides the lips?',['Neck','Shoulders','Hands','Surprise me'],'Take note.'],
+['spicy','pick','What should I wear to drive you mad?',['Something elegant','Your shirt','Something new','As little as possible'],'Is it already in the wardrobe?'],
+['spicy','scale','How much of a flirt are you?',['Shy glances only','Dangerous'],'Use your best line on each other.'],
+['spicy','scale','How bold are you in private?',['Gentle and slow','Try to keep up'],'What makes you feel safe enough to be bolder?'],
+['spicy','scale','How good are you at teasing?',['I give in first','I could do this all night'],'Who gives in first, really?'],
+['spicy','scale','How much do you like being the one in charge?',['Lead me','I lead'],'Would you swap for a night?'],
+['spicy','text','What is one thing I do that you find irresistible?',0,'Ask for it.'],
+['spicy','text','What is one thing you would like us to try?',0,'A yes, a no and a maybe are all good answers.'],
+['spicy','text','What was our hottest moment so far?',0,'What made it so good?'],
+['spicy','text','What flirty text would make you come straight home?',0,'Send it tomorrow.'],
+['spicy','text','What compliment about your body do you never tire of?',0,'Say it, slowly.'],
+['memories','pick','What do you remember best about the day we met?',['What was said','What we wore','How nervous I was','Hardly anything, I was staring'],'Each tell the story from your side.'],
+['memories','pick','Which kind of memory of us do you replay most?',['A trip','A quiet evening','A laughing fit','A hard time we got through'],'Which exact one?'],
+['memories','pick','What would you keep from our first months?',['The butterflies','The late-night talks','The messages','The first kiss'],'Can you bring a bit of it back this week?'],
+['memories','scale','How nervous were you on our first date?',['Totally calm','Nearly cancelled'],'What was going through your head?'],
+['memories','scale','How good was your first impression of me?',['Not sure about this one','Wow'],'What did you tell your friends?'],
+['memories','text','Where was our first kiss?',0,'Who leaned in?'],
+['memories','text','What was the first thing you noticed about me?',0,'Do you still notice it?'],
+['memories','text','What did we eat on one of our first dates?',0,'Go back and order the same.'],
+['memories','text','What is the funniest thing that has happened to us?',0,'Tell it together, taking turns.'],
+['memories','text','Which day with me would you live again?',0,'Hour by hour, how did it go?'],
+['memories','text','What is an inside joke only we get?',0,'Where did it come from?'],
+['memories','text','When did I make you feel most proud?',0,'Did you tell them back then?'],
+['future','pick','Where should we live one day?',['By the sea','In a big city','In the countryside','Anywhere, with you'],'What does the kitchen look like?'],
+['future','pick','What should we do more of next year?',['Travel','Date nights','Making things together','Doing nothing together'],'Pick the first date for it.'],
+['future','pick','Dream trip: which one?',['A road trip','A beach and nothing else','A food city','Northern lights'],'What would you pack first?'],
+['future','pick','What should we learn together?',['To dance','To cook something hard','A language','To dive or climb'],'Who will be better at it?'],
+['future','pick','What will we be like when we are old?',['Dancing in the kitchen','Bickering and in love','Still travelling','Surrounded by animals'],'What will you still be arguing about?'],
+['future','scale','How much do you like planning the future?',['One day at a time','I have a spreadsheet'],'What is one plan you both want?'],
+['future','scale','How ready are you for a big change?',['Keep it all as it is','Pack the bags'],'What change would you say yes to today?'],
+['future','text','What tradition should we start?',0,'When is the first one?'],
+['future','text','What is on your bucket list that I should join?',0,'What is the first step?'],
+['future','text','What would we name a pet?',0,'What kind of trouble does it cause?'],
+['future','text','What do you hope never changes about us?',0,'How do you two protect it?'],
+['future','text','What should we celebrate next?',0,'How, and with what cake?'],
+['pamilya','pick','How do you usually show the family you care?',['I cook or bring food','I help without being asked','I joke and tease','I check in on everyone'],'When did someone show you that way this week?'],
+['pamilya','pick','What is the best part of a family gathering?',['The food','The kwentuhan','The karaoke','Seeing everyone in one place'],'Which gathering was the best one yet?'],
+['pamilya','pick','What pasalubong makes you happiest?',['Something to eat','Clothes or shoes','Something from the place itself','Just come home safe'],'What is the best pasalubong you ever got?'],
+['pamilya','pick','What do you want most from the family this year?',['More time together','A trip somewhere','Less arguing','More laughing'],'Agree on one date for it now.'],
+['pamilya','pick','Who do you go to first with good news?',['My mum or dad','A brother or sister','The whole group chat','I wait and surprise everyone'],'Share one piece of good news right now.'],
+['pamilya','pick','What is the best part of Christmas for you?',['Noche Buena','The gifts','Simbang Gabi','Everyone coming home'],'Tell a Christmas story the other may not know.'],
+['pamilya','scale','How loud do you think our family is?',['A library','The neighbours know everything'],'Who is the loudest?'],
+['pamilya','scale','How easy is it for you to say sorry at home?',['Very hard','Easy'],'What is your family’s way of saying sorry without words?'],
+['pamilya','scale','How much do you enjoy karaoke with the family?',['Only the food, please','Do not touch my microphone'],'What is your winning song?'],
+['pamilya','scale','How sentimental are you about family photos?',['Delete them','I have every single one'],'Find one photo and tell its story.'],
+['pamilya','text','What is the best advice someone in the family gave you?',0,'Did you follow it?'],
+['pamilya','text','Which family tradition should never stop?',0,'Who started it?'],
+['pamilya','text','Which relative are you most like?',0,'In what way?'],
+['pamilya','text','What are you most thankful to the family for?',0,'Have you ever told them?'],
+['pamilya','text','Where should the whole family go together?',0,'Who plans, and who forgets something?'],
+['bata','pick','What kind of kid were you?',['Quiet and well behaved','Always in trouble','Always outside playing','The performer'],'Which story proves it?'],
+['bata','pick','Which game did you love most as a kid?',['Patintero','Tumbang preso','Chinese garter','Video games'],'Who always won?'],
+['bata','pick','What did you want to be when you grew up?',['Doctor or nurse','Teacher','Pilot or engineer','Famous'],'What would you choose now?'],
+['bata','pick','Which snack takes you back?',['Ice candy','Fish balls','Taho','Chichirya from the sari-sari store'],'Where did you buy it?'],
+['bata','pick','What did you do at siesta time?',['Slept, really','Pretended to sleep','Escaped to play','What siesta?'],'Did you ever get caught?'],
+['bata','scale','How makulit were you as a kid?',['An angel','They still talk about it'],'What was the worst thing you did?'],
+['bata','scale','How scared were you of the dark?',['Not at all','Lights on, please'],'Which ghost story got you?'],
+['bata','scale','How much did you like school?',['Counting the minutes','First one there'],'Who was your favourite teacher?'],
+['bata','scale','How picky were you with food?',['Ate everything','Rice and hotdog only'],'What do you eat now that you hated then?'],
+['bata','text','What was your favourite toy?',0,'What happened to it?'],
+['bata','text','What is your happiest childhood memory?',0,'Who was there?'],
+['bata','text','What nickname did you have as a kid?',0,'Where did it come from?'],
+['bata','text','What were you always scolded for?',0,'Do you still do it?'],
+['bata','text','Which cartoon or show did you never miss?',0,'Can you still sing the theme?'],
+['bata','text','Who was your childhood best friend?',0,'What did you two get up to?'],
+['bahay','pick','Which ulam makes you run to the table?',['Adobo','Sinigang','Kare-kare','Anything fried'],'Who cooks it best?'],
+['bahay','pick','Which chore do you mind the least?',['Cooking','Washing dishes','Sweeping','Laundry'],'Which one do you quietly avoid?'],
+['bahay','pick','Where at home do you spend the most time?',['The bedroom','The kitchen','The sofa','Outside'],'What makes that spot yours?'],
+['bahay','pick','What is your perfect merienda?',['Turon or banana cue','Pancit','Bread and coffee','Halo-halo'],'Can we have it today?'],
+['bahay','pick','What do you say when you are running late?',['On the way na','Five minutes','Sorry, traffic','I am never late'],'Where are you really when you say it?'],
+['bahay','pick','Something goes missing at home. You…',['Ask Mum','Blame someone','Search calmly','Buy a new one'],'What is still missing to this day?'],
+['bahay','scale','How long do you take in the bathroom?',['In and out','People are knocking'],'What takes so long?'],
+['bahay','scale','How well do you wake up in the morning?',['Five alarms','Up before the rooster'],'Who wakes whom?'],
+['bahay','scale','How spicy can you eat?',['Ketchup is spicy','More sili, please'],'What was your biggest mistake?'],
+['bahay','scale','How often do you reply in the family group chat?',['Seen','First, with a sticker'],'Who sends the most messages?'],
+['bahay','text','What dish should you be famous for?',0,'What is the secret?'],
+['bahay','text','What do you always say at home?',0,'Do your best impression of each other.'],
+['bahay','text','What sound means “home” to you?',0,'Close your eyes and describe the rest.'],
+['bahay','text','What would you save from the house first, after the people and pets?',0,'What is its story?'],
+['bahay','text','What house rule would you change?',0,'Negotiate, starting now.'],
+['sino','us','Who takes longer in the bathroom?',0,'What is going on in there?'],
+['sino','us','Who is more makulit?',0,'One piece of evidence each.'],
+['sino','us','Who cries first at a sad teleserye?',0,'Which scene did it?'],
+['sino','us','Who hogs the karaoke microphone?',0,'One verse each, right now.'],
+['sino','us','Who eats the last piece without asking?',0,'Confess the most recent case.'],
+['sino','us','Who is the better cook?',0,'What should they make next?'],
+['sino','us','Who says “five minutes” and means an hour?',0,'What is the record?'],
+['sino','us','Who gives better advice?',0,'What was the best one?'],
+['sino','us','Who falls asleep first after lunch?',0,'Where is the strangest place it happened?'],
+['sino','us','Who haggles better at the market?',0,'What was the best deal ever?'],
+['sino','us','Who gets angry faster, and forgives faster too?',0,'What works to calm things down?'],
+['sino','us','Who takes more photos of the food?',0,'Show the best one.'],
+['sino','us','Who would survive a week without wifi?',0,'What would the other do all day?'],
+['sino','us','Who has the funnier laugh?',0,'Try to make each other laugh, no talking.']
+];
+const MOODS={romantic:'Romantic',spicy:'Spicy',deep:'Deep',silly:'Silly',memories:'Memories',future:'Our future',cosy:'Everyday',us:'Which of us',pamilya:'Family ties',bata:'Childhood',bahay:'At home',sino:'Sino sa atin?'};
+// A mode is who is playing. To add one: list its themes here, then its questions above.
+const GROUPS={
+  jowa:{name:'Jowa',sub:'For couples',who:'partner',look:'',themes:['romantic','spicy','deep','silly','memories','future','cosy','us'],start:['romantic','silly','deep','us'],stakes:['Picks the next film','Gets breakfast in bed','No dishes for a week','Plans the next date']},
+  pamilya:{name:'Pamilya',sub:'For family',who:'family member',look:'bahay',themes:['pamilya','bata','bahay','silly','deep','cosy','sino'],start:['pamilya','bata','bahay','sino'],stakes:['Picks the ulam','No dishes tonight','Holds the remote','Gets the last piece']}};
+const G=()=>GROUPS[S.group],who=()=>G().who,Who=()=>who()[0].toUpperCase()+who().slice(1),own=()=>S.mine.filter(c=>(c[5]||'jowa')===S.group);
+const setGroup=g=>{if(!Object.hasOwn(GROUPS,g)||g===S.group)return;S.group=g;S.moods=[...G().start];S.stake=G().stakes[0];S.ask=false};
+const BETS=[['A hunch',1,0],['Pretty sure',2,-1],['Certain',3,-2]];
+const KEY='know-me-1',$=s=>document.querySelector(s),panel=$('#panel');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({v:'home',names:['',''],group:'jowa',moods:[...GROUPS.jowa.start],len:12,first:0,stake:GROUPS.jowa.stakes[0],mine:[],seen:[],g:null,open:false,kind:'live',live:null,adult:false,look:'',code:''});
+let S=fresh(),msg='',quit=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const q=r=>{const a=typeof r.q==='number'?Q[r.q]:r.q;return{type:a[1],text:a[2],opts:a[3],talk:a[4]}};
+
+/* ---------- characters ---------- */
+function nut(k,mood){
+  const eye={open:'<g fill="#2a1609"><circle cx="43" cy="82" r="6"/><circle cx="77" cy="82" r="6"/></g><g fill="#fff"><circle cx="45" cy="80" r="2"/><circle cx="79" cy="80" r="2"/></g>',
+    shut:'<path d="M35 82q8 7 16 0M69 82q8 7 16 0"/>',joy:'<path d="M35 84q8-11 16 0M69 84q8-11 16 0"/>',
+    think:'<g fill="#2a1609"><circle cx="46" cy="78" r="6"/><circle cx="80" cy="78" r="6"/></g><path d="M36 66q8-6 15-2M71 62q8-3 14 3"/>',
+    wink:'<circle cx="43" cy="82" r="6" fill="#2a1609"/><path d="M69 82q8-7 16 0"/>',oops:'<path d="M37 76l11 6-11 6M83 76l-11 6 11 6"/>'}[mood];
+  const mouth={open:'<path d="M52 97q8 8 16 0"/>',shut:'<path d="M55 99h10"/>',joy:'<path d="M49 95h22q-2 16-11 16t-11-16Z" fill="#8a2438"/>',think:'<path d="M56 100q5-4 10 0"/>',wink:'<path d="M50 96q12 10 19-2"/>',oops:'<path d="M50 102q5-7 10 0t10 0"/>'}[mood];
+  const body=k?'<path d="M60 26C96 34 110 62 106 92 102 122 82 134 60 134S18 122 14 92C10 62 24 34 60 26Z" fill="#c67a3c"/><path d="M60 26c36 8 50 36 46 66-4 30-24 42-46 42 34-22 38-70 0-108Z" fill="#a65f2b"/><path d="M34 52q-10 12-10 28" stroke="#eab277" stroke-width="6"/>'
+   :'<path d="M16 56h88c4 44-18 70-44 80C34 126 12 100 16 56Z" fill="#dc9a3e"/><path d="M80 56h24c4 44-18 70-44 80 22-22 26-52 20-80Z" fill="#bb7a28"/><path d="M26 70q0 18 8 32" stroke="#f6cd84" stroke-width="6"/>';
+  const hat=k?'<path d="M60 40C34 46 16 40 8 24c14 2 18-4 22-12 8 8 14 6 20-4 4 8 14 8 20 0 6 10 12 12 20 4 4 8 8 14 22 12-8 16-26 22-52 16Z" fill="#6fb23f"/><path d="M60 40c26 6 44 0 52-16-14 2-18-4-22-12-8 38-30 28-30 28Z" fill="#4a8a30"/>'
+   :'<path d="M58 14q-2-10 8-16" stroke="#5b3416" stroke-width="7"/><path d="M8 58C6 28 30 12 60 12s54 16 52 46q-52 14-104 0Z" fill="#84502a"/><path d="M84 17c20 8 30 22 28 41q-14 4-28 5 10-24 0-46Z" fill="#643a1b"/><path d="M26 38l12 8 12-10 12 10 12-10" stroke="#a86d3e" stroke-width="4"/>';
+  return `<svg viewBox="0 -6 120 152" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M46 128v14M74 128v14" stroke="#4a2810" stroke-width="7"/>${body}${hat}<g stroke="#2a1609" stroke-width="4"><g ${/open/.test(mood)?'stroke="none"':''}>${eye}</g>${mouth}</g><g fill="#ff7a9f" opacity=".75"><ellipse cx="31" cy="96" rx="7" ry="5"/><ellipse cx="89" cy="96" rx="7" ry="5"/></g></svg>`}
+
+/* ---------- scoring, always worked out from the rounds ---------- */
+const credit=r=>{const t=q(r).type;if(r.skip||r.guess==null||r.ans==null)return null;
+  if(t==='text')return r.judge??null;
+  if(t==='scale'){const d=Math.abs(r.ans-r.guess);return d<2?1:d<4?.5:0}
+  return r.ans===r.guess?1:0};
+const points=r=>{const c=credit(r);if(c==null)return 0;if(q(r).type==='us')return c;return c===1?BETS[r.bet][1]:c?1:BETS[r.bet][2]};
+function totals(){const p=[0,0],ok=[0,0],n=[0,0];let us=0;
+  S.g.rounds.forEach(r=>{const c=credit(r);if(c==null)return;const w=1-r.s;
+    if(q(r).type==='us'){p[0]+=c;p[1]+=c;us+=c}else{p[w]+=points(r);ok[w]+=c;n[w]++}});
+  const sum=Math.max(0,p[0])+Math.max(0,p[1]);
+  return{p:p.map(x=>Math.max(0,x)),know:ok.map((x,i)=>n[i]?Math.round(100*x/n[i]):null),us,near:Math.min(1,sum/(S.g.rounds.length*1.7))}}
+
+let nutEls;
+function scene(){
+  const g=S.g,play=S.v!=='home'&&S.v!=='paste'&&g,L=S.live;let m=['open','open'],near=play?0:.45,p=null,hop=0;if(L&&!g&&!L.with)near=0;if(L&&!g&&L.with)m=['joy','joy'];
+  if(play&&g.mode!=='send'){const t=totals();near=t.near;p=t.p}
+  if(play){const r=g.rounds[g.i],a=r?.s;
+    if(S.v==='answer'){m[a]='think';m[1-a]='shut'}
+    if(S.v==='pass')m[1-a]='shut';if(S.v==='wait'){m[me()]='wink';m[1-me()]='think'}
+    if(S.v==='guess'){m[a]='wink';m[1-a]='think'}
+    if(S.v==='reveal'){const c=credit(r);if(c!=null){m=c?['joy','joy']:['oops','oops'];hop=c===1}}
+    if(S.v==='end'){m=near>.3?['joy','joy']:['open','wink'];hop=1}
+    if(S.v==='sent')m=['wink','wink']}
+  if(!nutEls){$('#nuts').innerHTML='<div class="nut"></div><div class="nut"></div><div class="tag"></div><div class="tag"></div><div id="hearts"></div>';nutEls=[...$('#nuts').children]}
+  [0,1].forEach(i=>{const w='clamp(92px, 25%, 138px)',x=i?`calc(${97-47*near}% - ${w} * ${1-near})`:`calc(${3+47*near}% - ${w} * ${near})`;
+    nutEls[i].innerHTML=nut(i,m[i]);nutEls[i].classList.toggle('hop',!!hop);nutEls[i].style.left=nutEls[i+2].style.left=x;
+    nutEls[i+2].textContent=(S.names[i]||(i?Who():'You'))+(p&&(g.mode!=='open'||i!==g.rounds[0].s)?' · '+p[i]:'')});
+  nutEls[4].innerHTML=S.v==='end'&&near>.55?'<svg class="heart" viewBox="0 0 50 46" aria-hidden="true"><path d="M25 44C-14 18 8-8 25 9 42-8 64 18 25 44Z" fill="#f2426f"/></svg>':'';
+}
+
+/* ---------- making a game ---------- */
+function pickQ(n,noUs){
+  let moods=S.moods.filter(m=>G().themes.includes(m)&&!(noUs&&(m==='us'||m==='sino')));if(!moods.length)moods=G().themes.filter(m=>!['spicy','us','sino'].includes(m));
+  const used=new Set(),seen=new Set(S.seen);
+  const take=type=>{const ok=x=>!used.has(x)&&G().themes.includes(Q[x][0])&&(Q[x][0]!=='spicy'||moods.includes('spicy'))&&!(noUs&&Q[x][1]==='us'),all=shuffle(Q.keys());
+    const inMood=x=>moods.includes(Q[x][0]),t=x=>Q[x][1]===type;
+    const x=[x=>inMood(x)&&t(x)&&!seen.has(x),x=>inMood(x)&&!seen.has(x),x=>inMood(x)&&t(x),inMood,()=>true].map(f=>all.find(x=>ok(x)&&f(x))).find(x=>x!=null);
+    used.add(x);return x};
+  const types=['pick','scale','us','text','pick','scale'].filter(t=>t!=='us'||moods.includes('us')||moods.includes('sino'));
+  const out=[];for(let i=0;i<n;i+=2){const t=types[(i/2)%types.length];out.push(take(t),take(t))}
+  const slots=shuffle(out.keys()).filter(i=>Q[out[i]][1]!=='us').slice(0,Math.ceil(n/2));
+  shuffle(own()).slice(0,slots.length).forEach((c,i)=>out[slots[i]]=c);
+  S.seen=[...new Set([...S.seen,...out.filter(x=>typeof x==='number')])];if(S.seen.length>Q.length*.7)S.seen=S.seen.slice(-20);
+  return out}
+function start(mode){
+  if(!S.names[0].trim()||!S.names[1].trim()){msg='Add both names first.';render();$(S.names[0].trim()?'#n1':'#n0')?.focus();return}
+  S.names=S.names.map(x=>x.trim());
+  S.live=null;const send=mode==='send';
+  S.g={mode,i:0,stake:S.stake.trim(),rounds:pickQ(send?8:S.len,send).map((x,i)=>({q:x,s:send?S.first:(S.first+i)%2,ans:null,guess:null,bet:0}))};
+  go('answer')}
+function go(v){S.v=v;lastKey='';msg='';quit=0;S.draft=null;S.bet=0;render(1)}
+
+/* ---------- live play on two devices ----------
+   Each device keeps sending its own small state. Inside Claude that goes through the page's
+   room; as an ordinary web page it goes straight between the two phones with PeerJS. */
+const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
+const me=()=>S.live?.host===false?1:0,them=()=>esc(S.names[1-me()]||'your '+who());
+let net=null,online=false,lastKey='',lastSeen=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const inClaude=()=>!!window.claude?.use;
+function pub(){const L=S.live,g=S.g,o={id:L.id,role:L.host?1:0,n:S.names[me()],h:L.h,ok:L.ok,g:L.g,r:L.r,a:{}};
+  if(g)for(const k in L.a)if(+k>=g.i-2)o.a[k]=L.a[k];
+  if(L.host){o.with=L.with;o.gr=S.group;o.m=S.moods;o.stake=S.stake.slice(0,60);if(g){o.s=g.rounds[0].s;o.q=g.rounds.map(x=>x.q)}}
+  return o}
+const send=()=>{save();net?.set(pub())};
+async function roomNet(code,on,bad){
+  const room=await Promise.race([window.claude.use('room'),wait(15000)]);if(!room)throw'account';
+  const R=await room.join('nut-'+code.toLowerCase());
+  const read=()=>{const all=R.peers().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.s);all.forEach(p=>on(p.presence.s));return all};
+  R.onPeers(()=>{const all=read();setOnline(all.some(p=>p.presence.s.id===S.live?.with))},()=>bad('lost'));
+  return{set:o=>R.presence({s:o}).catch(()=>{}),close:()=>R.leave().catch(()=>{})}}
+const lib=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';e.onload=ok;e.onerror=()=>{e.remove();no('offline')};document.head.append(e)});
+async function peerNet(code,on,bad){
+  await lib();const L=S.live,id='know-me-nuts-'+code.toLowerCase();let peer,conns=[],dead=false,state=null,t=0;
+  const hook=c=>{conns.push(c);c.on('open',()=>state&&c.send(state));c.on('data',o=>{lastSeen=Date.now();on(o)});c.on('close',()=>{conns=conns.filter(x=>x!==c);if(!L.host)again()})};
+  const again=()=>{if(dead)return;clearTimeout(t);t=setTimeout(open,2500)};
+  const open=()=>{if(dead)return;conns=[];peer?.destroy();const p=peer=L.host?new Peer(id):new Peer();
+    p.on('open',()=>{if(p===peer&&!L.host)hook(p.connect(id,{reliable:true}))});
+    p.on('connection',hook);p.on('disconnected',()=>{if(p===peer&&!dead&&!p.destroyed)setTimeout(()=>{if(p===peer&&!p.destroyed)p.reconnect()},1500)});
+    p.on('error',e=>{if(p!==peer||dead)return;if(e.type==='peer-unavailable'&&!L.with)bad('missing');else if(e.type==='browser-incompatible')bad('offline');else if(!L.host||!conns.length)again()})};
+  open();
+  const beat=setInterval(()=>{conns.forEach(c=>c.open&&state&&c.send(state));const up=Date.now()-lastSeen<11000;setOnline(up);
+    if(!up&&!L.host&&lastSeen&&Date.now()-lastSeen>14000){lastSeen=Date.now()-6000;open()}},3000);
+  return{set:o=>{state=o;conns.forEach(c=>c.open&&c.send(o))},close(){dead=true;clearInterval(beat);clearTimeout(t);peer?.destroy()}}}
+const WHY={account:'Live play couldn’t connect here. Inside Claude, both of you must be signed in, and the page’s owner has to invite the other person by email from the Share menu.',
+  missing:'No game found with that code. Check the letters, and that the other player still has the game open.',offline:'Couldn’t reach the game service. Check your connection and try again.',full:'That game already has two players.',lost:'The connection was lost. Join again with the same code.'};
+let tryNo=0;
+async function connect(){const n=++tryNo,L=S.live;net?.close();net=null;online=false;lastSeen=0;
+  const bad=w=>{if(n!==tryNo)return;leave();S.v='home';msg=WHY[w]||WHY.offline;render(1)};
+  try{const c=await(inClaude()?roomNet:peerNet)(L.code,o=>{if(n===tryNo)hear(o)},bad);
+    if(n!==tryNo){c.close();return}net=c;send();
+    if(!L.host&&!L.with)setTimeout(()=>{if(n===tryNo&&!S.live?.with)bad('missing')},inClaude()?12000:20000)
+  }catch(e){bad(typeof e==='string'?e:e?.code==='not_granted'||e?.code==='not_permitted'?'account':'offline')}}
+function leave(){if(S.live?.host===false)S.names=[S.names[1],S.names[0]];tryNo++;net?.close();net=null;online=false;S.live=null;S.g=null}
+function setOnline(v){if(v!==online){online=v;stat()}}
+const statText=()=>{const L=S.live;return!L?'':!L.with?`Waiting for your ${who()} to join`:online?`${S.names[1-me()]} is here`:`${S.names[1-me()]} is away. The game waits for them.`};
+function stat(){const e=$('#stat');if(e){e.textContent=statText();e.className='dot'+(online?' on':'')}}
+const okQ=x=>typeof x==='number'?!!Q[x]:Array.isArray(x)&&typeof x[2]==='string'&&(x[1]==='text'||x[1]==='pick'&&Array.isArray(x[3])&&x[3].length>1&&x[3].every(o=>typeof o==='string'));
+const okV=(x,a)=>{const c=typeof x==='number'?Q[x]:x;return c[1]==='text'?typeof a==='string':Number.isInteger(a)&&a>=0&&a<=(c[1]==='scale'?10:c[1]==='us'?1:c[3].length-1)};
+function hear(o){const L=S.live;if(!L||!o||typeof o.id!=='string'||typeof o.n!=='string'||!!o.role===L.host)return;
+  if(L.host){if(!L.with)L.with=o.id,send();if(o.id!==L.with)return;L.pok=o.ok}
+  else{if(o.with&&o.with!==L.id){leave();S.v='home';msg=WHY.full;render(1);return}
+    if(!o.with)return;L.with=o.id;setGroup(o.gr);L.m=Array.isArray(o.m)?o.m.filter(k=>MOODS[k]):[];
+    if(!o.q){if(S.g||S.v!=='lobby'){S.g=null;L.g=0;L.a={};L.r=0;go('lobby')}}
+    else if(o.g!==L.g&&Array.isArray(o.q)&&o.q.length<=40&&o.q.every(okQ)){L.g=o.g;L.a={};L.r=0;L.or=0;
+      const s=o.s?1:0;S.g={mode:'live',i:0,stake:String(o.stake||''),rounds:o.q.map((x,i)=>({q:x,s:(s+i)%2,ans:null,guess:null,bet:0}))};S.v='';send()}}
+  S.names[1-me()]=o.n.slice(0,16)||Who();setOnline(true);
+  if(o.h>(L.oh||0)){if(L.oh!=null)love(1-me())}L.oh=+o.h||0;
+  if(S.g&&o.g===L.g){L.or=+o.r||0;
+    for(const k in o.a){const x=S.g.rounds[k],v=o.a[k];if(!x||!Array.isArray(v))continue;
+      if(v[0]===null)x.skip=true;else if(okV(x.q,v[0])){const v0=typeof v[0]==='string'?v[0].slice(0,120):v[0];
+        if(x.s===me()){x.guess=v0;x.bet=BETS[v[1]]?v[1]:0}else{x.ans=v0;if([0,.5,1].includes(v[2]))x.judge=v[2]}}}}
+  step()}
+function step(){const L=S.live,g=S.g;
+  if(g&&S.v!=='end'){let v,moved=0;for(;;){const x=g.rounds[g.i];
+      if(L.r>g.i&&L.or>g.i){if(g.i+1<g.rounds.length){g.i++;moved=1;continue}v='end';break}
+      v=x.skip||x.ans!=null&&x.guess!=null?'reveal':L.a[g.i]?'wait':x.s===me()?'answer':'guess';break}
+    if(moved||v!==S.v){go(v);send();return}}
+  const x=g?.rounds[g.i],key=JSON.stringify([S.v,S.names,L.with,L.pok,L.m,S.v==='reveal'&&[x.judge,L.or>g.i]]);
+  if(key!==lastKey){lastKey=key;if(S.v==='answer'||S.v==='guess')scene();else render()}
+  save()}
+function love(i){const e=document.createElement('div');e.className='love';e.style.left=`calc(${nutEls[i].offsetLeft+nutEls[i].offsetWidth/2-22}px)`;e.innerHTML='<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M25 44C-14 18 8-8 25 9 42-8 64 18 25 44Z" fill="#f2426f" stroke="#fff" stroke-width="3"/></svg>';$('#scene').append(e);setTimeout(()=>e.remove(),1600)}
+function newRound(){const L=S.live;let qs=pickQ(S.len,false),size=0;
+  // What a phone may send at once is small, so only so many written-in questions fit in one game.
+  const spare=pickQ(S.len,false).filter(x=>typeof x==='number'&&!qs.includes(x)&&Q[x][1]!=='us');
+  qs=qs.map(x=>{if(typeof x==='number')return x;size+=new TextEncoder().encode(JSON.stringify(x)).length;return size<1500||!spare.length?x:spare.pop()});
+  L.g=Date.now();L.a={};L.r=0;L.or=0;S.g={mode:'live',i:0,stake:S.stake.trim(),rounds:qs.map((x,i)=>({q:x,s:(S.first+i)%2,ans:null,guess:null,bet:0}))};S.v='';step()}
+const canStart=()=>S.live.with&&(S.live.pok===2||S.live.pok===1&&!S.moods.includes('spicy'));
+
+/* ---------- codes for playing apart ---------- */
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const makeCode=()=>'NUT.'+enc([S.names,S.g.rounds[0].s,S.g.rounds.map(r=>[r.q,r.ans]),S.group])+'.';
+function openCode(t){
+  try{const m=t.replace(/\s/g,'').match(/NUT\.([\w-]+)\./),[names,s,rs,gr]=dec(m[1]);
+    if(!Array.isArray(names)||names.length!==2||!names.every(x=>typeof x==='string')||(s!==0&&s!==1)||!rs.length||rs.length>40)throw 0;
+    const rounds=rs.map(([x,a])=>{
+      const n=typeof x==='number';if(n?!Q[x]:!(Array.isArray(x)&&['pick','text'].includes(x[1])&&typeof x[2]==='string'))throw 0;
+      const c=n?Q[x]:x;if(c[1]==='text'?typeof a!=='string':typeof a!=='number'||a<0||a>(c[1]==='scale'?10:c[3].length-1))throw 0;
+      return{q:x,s,ans:a,guess:null,bet:0}});
+    S.live=null;setGroup(gr);S.names=names.map(x=>x.slice(0,16));S.g={mode:'open',i:0,rounds};go('guess');
+  }catch{msg='That code didn’t work. Copy the whole message again, from NUT to the last dot.';render()}}
+
+/* ---------- screens ---------- */
+const btn=(a,t,c='',x='')=>`<button type="button" data-a="${a}" class="${c}" ${x}>${t}</button>`;
+const press=(a,t,on,v)=>`<button type="button" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${t}</button>`;
+const say=(r,v)=>{const x=q(r);return x.type==='pick'?x.opts[v]:x.type==='us'?S.names[v]:x.type==='scale'?v+' out of 10':v};
+function field(r){const x=q(r),d=S.draft;
+  if(x.type==='text')return`<div><label for="txt">${S.v==='guess'?'Your guess':'Your answer'}</label><textarea id="txt" rows="2" maxlength="120" placeholder="Keep it short">${esc(d||'')}</textarea></div>`;
+  if(x.type==='scale')return`<div><div class="num" id="num">${d??5}</div><input type="range" id="rng" min="0" max="10" value="${d??5}" aria-label="${esc(x.text)}"><div class="row sp muted"><span>0: ${esc(x.opts[0])}</span><span>10: ${esc(x.opts[1])}</span></div></div>`;
+  return`<div class="opts">${(x.type==='us'?S.names:x.opts).map((o,i)=>press('opt',esc(o),d===i,i)).join('')}</div>`}
+const ready=()=>{const t=q(S.g.rounds[S.g.i]).type;return t==='scale'||(t==='text'?!!(S.draft||'').trim():S.draft!=null)};
+const statLine=()=>S.live?`<p id="stat" class="dot${online?' on':''}" role="status">${esc(statText())}</p>`:'';
+const bar=()=>`<div><div class="row sp muted"><span>Question ${S.g.i+1} of ${S.g.rounds.length}</span>${btn('quit',quit?'Tap again to quit':'Quit','plain')}</div>${S.live?`<div class="row sp">${statLine()}${btn('love','Send a heart')}</div>`:''}</div>`;
+const names2=m=>m.map(k=>MOODS[k]).join(', ');
+
+const views={
+home(){return`<fieldset><legend>Who are you playing with?</legend><div class="two modes">${Object.entries(GROUPS).map(([k,g])=>press('group',`${g.name}<small>${g.sub}</small>`,S.group===k,k)).join('')}</div></fieldset><div class="stack"><p>One of you answers in secret while the other guesses and bets on how sure they are. Every good guess scoots you closer.</p></div>
+${msg?`<p class="err" role="alert">${msg}</p>`:''}
+<div><label for="n0">Your name</label><input type="text" id="n0" maxlength="16" autocomplete="off" value="${esc(S.names[0])}" placeholder="What does your ${who()} call you?"></div>
+${btn('live','Start a game','go')}
+<div><label for="jc">Got a code? Join the game</label><div class="join"><input type="text" id="jc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(S.code)}" placeholder="5 letters">${btn('join','Join')}</div></div>
+<div class="stack"><h3>Other ways to play</h3><div class="row">${btn('one','On one phone')}${btn('apart','At different times')}</div></div>`},
+apart(){return`<h2 tabindex="-1">Play at different times</h2><p>Answer 8 questions about yourself, then send the long code it makes. Your ${who()} pastes it in and guesses whenever they like. It works without being online together.</p>${btn('mk','Answer and make a code','go')}${btn('paste','I got a long code')}<div>${btn('home','Back to start','plain')}</div>`},
+setup(){const live=S.kind==='live',seg=[0,1].map(i=>press('first',`<span id="f${i}">${esc(S.names[i]||(i?Who():'You'))}</span>`,S.first===i,i)).join('');
+return`<h2 tabindex="-1">Set the mood</h2>
+${live?'':`<div class="two"><div><label for="n0">Your name</label><input type="text" id="n0" maxlength="16" autocomplete="off" value="${esc(S.names[0])}"></div>
+<div><label for="n1">Your ${who()}</label><input type="text" id="n1" maxlength="16" autocomplete="off" value="${esc(S.names[1])}"></div></div>`}
+${msg?`<p class="err" role="alert">${msg}</p>`:''}
+<fieldset><legend>Themes, choose as many as you like</legend><div class="row">${G().themes.map(k=>press('mood',MOODS[k],S.moods.includes(k),k)).join('')}</div></fieldset>
+${S.ask?`<div class="note stack"><p>Spicy questions are flirty and for adults only. You can skip any of them. Are you both 18 or over?</p><div class="row">${btn('adult','Yes, turn on Spicy')}${btn('noadult','No','plain')}</div></div>`:''}
+<div class="row" style="gap:20px">${S.kind==='send'?'':`<fieldset><legend>Questions</legend><div class="row">${[8,12,20].map(n=>press('len',n,S.len===n,n)).join('')}</div></fieldset>`}
+${live?'':`<fieldset><legend>${S.kind==='send'?'Who is answering':'Answers first'}</legend><div class="row">${seg}</div></fieldset>`}</div>
+${S.kind==='send'?'':`<div><label for="stake">The winner…</label><input type="text" id="stake" maxlength="60" value="${esc(S.stake)}"><div class="row" style="margin-top:8px">${G().stakes.map(t=>press('stake',t,S.stake===t,t)).join('')}</div></div>`}
+<details ${S.open?'open':''} id="own"><summary>Add your own ${G().name} questions (${own().length})</summary><div class="stack">
+<p class="muted">Inside jokes work best. Write it as “you”, since either of you may have to answer it.</p>
+<div><label for="cq">Question</label><input type="text" id="cq" maxlength="120" placeholder="${S.group==='jowa'?'What did you think on our first date?':'What did you hide from Mum and Dad?'}"></div>
+<div><label for="co">Choices, separated by commas (optional)</label><input type="text" id="co" maxlength="200" placeholder="Leave empty for a written answer"></div>
+${btn('add','Add question')}
+<ul>${S.mine.map((c,i)=>(c[5]||'jowa')!==S.group?'':`<li class="row sp"><span class="grow">${esc(c[2])}</span>${btn('del','Remove','plain',`data-v="${i}" aria-label="Remove ${esc(c[2])}"`)}</li>`).join('')}</ul></div></details>
+${live?btn('host',S.live?'Back to the lobby':'Get my code','go'):S.kind==='send'?btn('send','Start answering','go'):btn('here','Start playing','go')}
+<div>${S.live?'':btn('home','Back to start','plain')}</div>`},
+lobby(){const L=S.live,sp=(L.host?S.moods:L.m||[]).includes('spicy');
+if(!L.host)return`<h2 tabindex="-1">${L.with?`You’re in ${them()}’s game`:'Looking for the game'}</h2>${statLine()}
+${L.with?`<p>Themes: ${esc(names2(L.m||[]))}.</p>${sp?'<p class="note">Spicy is on. Those questions are flirty and for adults only, and you can skip any of them.</p>':''}
+${L.ok>=(sp?2:1)?`<p>Ready. ${them()} starts the game.</p>`:btn('ready',sp?'I’m 18 or over, let’s play':'I’m ready','go')}`:''}<div>${btn('quit',quit?'Tap again to leave':'Leave','plain')}</div>`;
+return`<h2 tabindex="-1">${L.with?`${them()} joined`:`Send this code to your ${who()}`}</h2>${L.with?'':`<div class="big" id="live">${L.code}</div><p>They open this same page, type the code and tap Join.${inClaude()?' Inside Claude, invite them to this page by email first (Share menu).':''}</p>${btn('invite',inClaude()?'Copy code':'Copy invite link')}<p role="status" id="note" class="muted"></p>`}
+${statLine()}<p>Themes: ${esc(names2(S.moods))}. ${S.len} questions.</p>
+${btn('begin',canStart()?'Start the game':L.with?`Waiting for ${them()} to say ready`:`Waiting for your ${who()}`,'go',canStart()?'':'disabled')}
+<div class="row">${btn('settings','Change themes')}${btn('quit',quit?'Tap again to leave':'Leave','plain')}</div>`},
+wait(){return`${bar()}<h2 tabindex="-1">Locked in</h2><p>Waiting for ${them()} to finish. The reveal opens on both phones together.</p>`},
+answer(){const r=S.g.rounds[S.g.i],x=q(r),n=S.names;return`${bar()}<p>${x.type==='us'?`${esc(n[r.s])}, vote in secret. ${S.live?`${them()} is voting too.`:`${esc(n[1-r.s])} votes next.`}`:`${esc(n[r.s])}, answer about yourself. ${S.g.mode==='here'?`No peeking, ${esc(n[1-r.s])}.`:S.live?`${them()} is guessing what you will say.`:''}`}</p><h2 tabindex="-1">${esc(x.text)}</h2>${field(r)}${btn('lock','Lock it in','go',ready()?'':'disabled')}<div>${S.live?btn('skip','Skip this question','plain'):btn('swap','Give me a different question','plain')}</div>`},
+pass(){const n=S.names[1-S.g.rounds[S.g.i].s];return`${bar()}<h2 tabindex="-1">Pass the phone to ${esc(n)}</h2><p>The answer is locked and hidden.</p>${btn('took',`I’m ${esc(n)}, I’m ready`,'go')}`},
+guess(){const r=S.g.rounds[S.g.i],x=q(r),n=S.names,us=x.type==='us';return`${bar()}<p>${us?`${esc(n[1-r.s])}, your vote. If you both pick the same person, you both score.`:`${esc(n[1-r.s])}, what ${S.live?'will':'did'} ${esc(n[r.s])} answer?`}</p><h2 tabindex="-1">${esc(x.text)}</h2>${field(r)}
+${us?'':`<fieldset><legend>How sure are you?</legend><div class="bets">${BETS.map((b,i)=>press('bet',`${b[0]}<small>+${b[1]}${b[2]?` or −${-b[2]}`:', no risk'}</small>`,S.bet===i,i)).join('')}</div></fieldset>`}${btn('lock',S.live?'Lock it in':'Reveal','go',ready()?'':'disabled')}${S.live?`<div>${btn('skip','Skip this question','plain')}</div>`:''}`},
+reveal(){const r=S.g.rounds[S.g.i],x=q(r),n=S.names,c=credit(r),us=x.type==='us',pt=points(r),g=esc(n[1-r.s]),L=S.live;const last=S.g.i+1>=S.g.rounds.length,nx=L&&L.r>S.g.i?btn('next',`Waiting for ${them()}`,'go','disabled'):btn('next',last?'See how you did':'Next question','go',c==null&&!r.skip?'disabled':'');
+if(r.skip)return`${bar()}<h2 tabindex="-1">Skipped</h2><p>No points lost. On to the next one.</p>${nx}`;
+const head=c==null?'So, was it right?':us?(c?'You agree!':'You two disagree'):c===1?'Nailed it':c?'So close':'Not this time';
+const line=c==null?`${S.g.mode==='open'?'Be honest, '+g:esc(n[r.s])+' decides'}.`:us?(c?'One point each.':'No points, but there is a story here.'):pt?`${g} ${pt>0?'gains':'loses'} ${Math.abs(pt)} point${Math.abs(pt)>1?'s':''}.`:'No points lost.';
+return`${bar()}<div class="stack"><h2 tabindex="-1">${head}</h2><p>${line}</p></div><p class="muted">${esc(x.text)}</p>
+<div class="ans"><div>${esc(n[r.s])} ${us?'voted':'said'}<b>${esc(say(r,r.ans))}</b></div><div>${g} ${us?'voted':'guessed'}<b>${esc(say(r,r.guess))}</b></div></div>
+${x.type==='text'&&!(L&&(r.s!==me()||L.r>S.g.i))?`<div class="bets">${[['Nailed it',1],['Close',.5],['Nope',0]].map(([t,v])=>press('judge',t,r.judge===v,v)).join('')}</div>`:''}
+<div class="talk"><h3>Talk about it</h3><p>${esc(x.talk||'Tell the story behind that answer.')}</p></div>
+${nx}`},
+sent(){const [a,b]=[S.g.rounds[0].s,1-S.g.rounds[0].s];return`<h2 tabindex="-1">Your code is ready, ${esc(S.names[a])}</h2><p>Send this to ${esc(S.names[b])} with the link to this page. They choose “At different times”, then “I got a long code”, and paste it in.</p><div><label for="code">Code</label><textarea id="code" class="code" readonly>${makeCode()}</textarea></div>${btn('copy','Copy code','go')}<p role="status" id="note" class="muted">${S.names[b]?'If this page is private, share it first.':''}</p><div>${btn('home','Back to start','plain')}</div>`},
+paste(){return`<h2 tabindex="-1">Paste the code you got</h2><div><label for="in">Code</label><textarea id="in" class="code" placeholder="Starts with NUT"></textarea></div>${msg?`<p class="err" role="alert">${msg}</p>`:''}${btn('open','Start guessing','go')}<div>${btn('home','Back to start','plain')}</div>`},
+end(){const t=totals(),n=S.names,o=S.g.mode==='open',k=t.near,w=1-S.g.rounds[0].s;
+const title=k>.85?'Kabisado!':k>.55?'You really get each other':k>.3?'Closer than when you started':'So much left to discover';
+const miss=S.g.rounds.filter(r=>credit(r)!=null&&credit(r)<1&&q(r).type!=='us');
+const win=t.p[0]===t.p[1]?null:+(t.p[1]>t.p[0]);
+const card=i=>`<div><h3>${esc(n[i])}</h3><div class="pts">${t.p[i]}</div><p class="muted">points${t.know[i]!=null?`, and ${t.know[i]}% right about ${esc(n[1-i])}`:''}</p></div>`;
+const us=S.g.rounds.filter(r=>q(r).type==='us'&&credit(r)!=null).length,L=S.live;
+return`<h2 tabindex="-1">${title}</h2><div class="two">${o?card(w):card(0)+card(1)}</div>${us?`<p>You agreed on ${t.us} of ${us} “which of us” votes.</p>`:''}
+${o||!S.g.stake?'':`<div class="talk"><h3>${win==null?'It’s a tie. Share the prize':esc(n[win])+' wins'}</h3><p>${esc(S.g.stake)}</p></div>`}
+${miss.length?`<section class="stack"><h3>Worth remembering</h3><ul class="learn">${miss.map(r=>`<li>${esc(q(r).text)}<br><b>${esc(n[r.s])}: ${esc(say(r,r.ans))}</b></li>`).join('')}</ul></section>`:'<p>Not a single miss. Add your own questions to make it harder.</p>'}
+${o?btn('reply',`Make a code for ${esc(n[1-w])}`,'go'):L&&!L.host?`<p class="note">${them()} can start another round. Stay here to join it.</p>`:btn('again','Play again with new questions','go')}
+<div class="row">${btn('result','Copy result')}${L?.host?btn('lobby','Change themes'):''}${btn(L?'quit':'home',L?(quit?'Tap again to leave':'Leave'):'Back to start','plain')}</div><p role="status" id="note" class="muted"></p>${statLine()}`}
+};
+function render(moved){
+  if(!S.v||!S.g&&!['home','paste','setup','apart',S.live&&'lobby'].includes(S.v))S.v='home';
+  const cur=S.g&&S.v!=='end'?S.g.rounds[S.g.i]?.q:null,look=cur==null?(S.v==='setup'||S.v==='lobby'||S.v==='end'?S.look:G().look):typeof cur==='number'?Q[cur][0]:'';
+  document.documentElement.dataset.mood=look;
+  $('#app').classList.toggle('play',S.v!=='home');
+  panel.innerHTML=views[S.v]();scene();save();
+  if(moved){scrollTo(0,0);panel.querySelector('h2')?.focus({preventScroll:true})}}
+async function copy(t,el){let ok=1;try{await navigator.clipboard.writeText(t)}catch{ok=0;if(el){el.focus();el.select();try{ok=document.execCommand('copy')}catch{}}}
+  const n=$('#note');if(n)n.textContent=ok?'Copied. Paste it in your chat.':el?'Copying is blocked here, so copy it by hand.':t}
+
+const named=()=>{S.names[0]=S.names[0].trim();if(S.names[0])return true;msg='Add your name first.';render();$('#n0').focus();return false};
+const act={
+  mood(v){if(v==='spicy'&&!S.moods.includes(v)&&!S.adult){S.ask=true;S.look=v;render();return}
+    const on=!S.moods.includes(v);S.moods=on?[...S.moods,v]:S.moods.filter(m=>m!==v);if(!S.moods.length)S.moods=v==='spicy'?['romantic']:[v];S.look=on?v:S.moods.at(-1);S.ask=false;render()},
+  adult(){S.adult=true;S.ask=false;if(!S.moods.includes('spicy'))S.moods.push('spicy');S.look='spicy';render()},noadult(){S.ask=false;S.look=S.moods.at(-1);render()},
+  group(v){setGroup(v);render()},
+  live(){if(!named())return;S.kind='live';S.first=0;S.look=S.moods[0];go('setup')},one(){S.kind='here';S.look=S.moods[0];go('setup')},apart(){go('apart')},mk(){S.kind='send';S.first=0;S.look=S.moods.find(m=>m!=='us'&&m!=='sino')||'';go('setup')},
+  host(){if(!S.live){S.live={host:true,code:rnd(5),id:rnd(8),with:null,g:0,r:0,or:0,a:{},h:0,ok:0};S.g=null;go('lobby');connect()}else{go('lobby');send()}},
+  join(){const c=$('#jc').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!named())return;if(c.length!==5){msg='The code has 5 letters and numbers.';render();$('#jc').focus();return}
+    const n=S.names[0].trim();S.g=null;S.names=['',n];S.code=c;S.live={host:false,code:c,id:rnd(8),with:null,g:0,r:0,or:0,a:{},h:0,ok:0};S.look='';go('lobby');connect()},
+  ready(){S.live.ok=(S.live.m||[]).includes('spicy')?2:1;render();send()},begin(){if(canStart())newRound()},
+  settings(){S.kind='live';go('setup')},lobby(){S.g=null;S.live.a={};S.live.r=0;go('lobby');send()},
+  love(){S.live.h++;love(me());send()},skip(){const g=S.g;S.live.a[g.i]=[null];g.rounds[g.i].skip=true;send();step()},
+  invite(){copy(inClaude()?S.live.code:'Kilala mo ba talaga ako? Play Kabisado with me: '+location.href.split('#')[0]+'#'+S.live.code)},
+  len(v){S.len=+v;render()},first(v){S.first=+v;render()},stake(v){S.stake=v;render()},
+  here(){start('here')},send(){start('send')},paste(){go('paste')},home(){leave();S.ask=false;go('home')},again(){S.first=1-S.first;if(S.live)newRound();else start('here')},
+  reply(){S.first=1-S.g.rounds[0].s;start('send')},
+  add(){const t=$('#cq').value.trim(),o=$('#co').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);if(!t){$('#cq').focus();return}
+    S.mine.push(['mine',o.length>1?'pick':'text',t,o.length>1?o:0,'Tell the story behind that answer.',S.group]);S.open=true;render();$('#cq').focus()},
+  del(v){S.mine.splice(+v,1);S.open=true;render()},
+  opt(v){S.draft=+v;render()},bet(v){S.bet=+v;render()},
+  swap(){const g=S.g,r=g.rounds[g.i],used=g.rounds.map(x=>x.q),t=q(r).type,all=shuffle(Q.keys()).filter(x=>G().themes.includes(Q[x][0])&&!used.includes(x)&&(Q[x][1]==='us')===(t==='us'));
+    const x=all.find(x=>S.moods.includes(Q[x][0]))??all.find(x=>Q[x][0]!=='spicy');if(x!=null){r.q=x;S.seen.push(x)}S.draft=null;render(1)},
+  lock(){if(!ready())return;const g=S.g,r=g.rounds[g.i],t=q(r).type,v=t==='scale'?S.draft??5:t==='text'?S.draft.trim():S.draft;
+    if(g.mode==='live'){const L=S.live;L.a[g.i]=[v,S.bet||0];if(r.s===me())r.ans=v;else{r.guess=v;r.bet=S.bet||0}send();step();return}
+    if(S.v==='answer'){r.ans=v;if(g.mode==='here')go('pass');else if(++g.i<g.rounds.length)go('answer');else go('sent')}
+    else{r.guess=v;r.bet=S.bet||0;go('reveal')}},
+  took(){go('guess')},judge(v){const g=S.g;g.rounds[g.i].judge=+v;if(S.live){S.live.a[g.i][2]=+v;send()}render()},
+  next(){const g=S.g;if(S.live){S.live.r=g.i+1;send();render();step();return}if(g.i+1<g.rounds.length){g.i++;go(g.mode==='open'?'guess':'answer')}else go('end')},
+  quit(){if(quit)act.home();else{quit=1;render()}},
+  open(){openCode($('#in').value)},copy(){copy(makeCode(),$('#code'))},
+  result(){const t=totals(),n=S.names,o=S.g.mode==='open',w=1-S.g.rounds[0].s,f=i=>`${n[i]}: ${t.p[i]} points${t.know[i]!=null?`, ${t.know[i]}% right about ${n[1-i]}`:''}`;copy('Kabisado\n'+(o?f(w):f(0)+'\n'+f(1)))}
+};
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const{a,v}=b.dataset;act[a](v);
+  if(!document.activeElement||document.activeElement===document.body)[...panel.querySelectorAll(`[data-a="${a}"]`)].find(x=>x.dataset.v===v)?.focus({preventScroll:true})});
+panel.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='n0'||t.id==='n1'){const i=+t.id[1];S.names[i]=t.value;const f=$('#f'+i);if(f)f.textContent=t.value||(i?Who():'You');scene()}
+  if(t.id==='jc')S.code=t.value.toUpperCase();
+  if(t.id==='stake'){S.stake=t.value;panel.querySelectorAll('[data-a=stake]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t.value))}
+  if(t.id==='txt'){S.draft=t.value;$('[data-a=lock]').disabled=!ready()}
+  if(t.id==='rng'){S.draft=+t.value;$('#num').textContent=t.value}
+  save()});
+panel.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc')act.join()});
+panel.addEventListener('toggle',e=>{if(e.target.id==='own'){S.open=e.target.open;save()}},true);
+const boot=d=>{let old=d?.S;if(!old)try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(old?.names&&views[old.v])S={...fresh(),...old};if(!Object.hasOwn(GROUPS,S.group))S.group='jowa';S.moods=S.moods.filter(m=>G().themes.includes(m));if(!S.moods.length)S.moods=[...G().start];
+  const h=location.hash.slice(1).toUpperCase();if(/^[A-Z2-9]{5}$/.test(h)&&!S.live){S.code=h;S.v='home'}
+  try{render()}catch{S=fresh();render()}
+  if(S.live)connect()};
+boot();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?.(d=>{if(d?.S)boot(d)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.live&&net&&!online)connect()});
+}
+</script></body></html>
